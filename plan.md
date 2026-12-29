@@ -40,5 +40,7 @@
 - [ ] speed up sending inputs to ABC
 - [x] Allow lowering retail if the cost and the retail have both dropped
 - [ ] Price changes should have a tolerance to work better with Bradley Caldwell 
-- [ ] output a file that outlines what changes were made
-
+- [x] output a file that outlines what changes were made
+    - [ ] add description column to the matches.csv file
+- [ ] output the product to be imported along with the duplicates 
+- [x] Create a mode that allows looking up existing ABC products by sku or upc
