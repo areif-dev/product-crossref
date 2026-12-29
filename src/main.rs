@@ -49,6 +49,11 @@ pub struct Cli {
     /// Shopify. Useful for debugging
     #[arg(short, long = "dry")]
     pub dry_run: bool,
+
+    /// Skip moving products to the double_check list when their list or cost differs by a factor
+    /// of 2 or more
+    #[arg(long)]
+    pub skip_price_check: bool,
 }
 
 impl Cli {
@@ -89,7 +94,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             all_dups.push(dups);
             continue;
         }
-        if let Some(list) = ex_prod.list.clone() {
+        if let Some(list) = ex_prod.list.clone().filter(|_| !cli.skip_price_check) {
             let list_changed_greatly = list >= abc_prod.list() * 2 || list <= abc_prod.list() / 2;
             let cost_changed_greatly =
                 ex_prod.cost >= abc_prod.cost() * 2 || ex_prod.cost <= abc_prod.cost() / 2;
@@ -118,7 +123,9 @@ fn main() -> Result<(), Box<dyn Error>> {
             let list_went_up = list > abc_prod.list();
             let cost_went_down = ex_prod.cost < abc_prod.cost();
             let list_went_down = list < abc_prod.list();
-            if cost_went_up && list_went_up || cost_went_down && list_went_down {
+            if cli.skip_price_check
+                || (cost_went_up && list_went_up || cost_went_down && list_went_down)
+            {
                 fixes.push(fix_list);
             }
         }
